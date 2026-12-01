@@ -1,3 +1,5 @@
+import { ChevronRight, FileCode2, Folder, Layers2 } from "lucide-react";
+import { Button } from "@yoophi/ui/components/button";
 import type { Document } from "../../entities/document";
 
 type Entry = { rest: string[]; file: string; blocks: number };
@@ -15,16 +17,16 @@ function Tree({ entries, ...pick }: { entries: Entry[] } & Pick) {
     <>
       {[...dirs].map(([name, children]) => (
         <details key={name} open>
-          <summary>{name}</summary>
+          <summary title={name}><ChevronRight size={12} className="disclosure" aria-hidden /><Folder size={14} aria-hidden /><span>{name}</span></summary>
           <div>
             <Tree entries={children} {...pick} />
           </div>
         </details>
       ))}
       {files.map((e) => (
-        <button key={e.file} aria-current={e.file === pick.current} onClick={() => pick.onSelect(e.file)}>
-          {e.rest[0] ?? e.file} <span title="블록 수">{e.blocks}</span>
-        </button>
+        <Button variant="ghost" type="button" key={e.file} aria-current={e.file === pick.current} onClick={() => pick.onSelect(e.file)}>
+          <FileCode2 size={14} aria-hidden /><span className="file-name" title={e.file}>{e.rest[0] ?? e.file}</span><span className="count" title="블록 수">{e.blocks}</span>
+        </Button>
       ))}
     </>
   );
@@ -36,12 +38,11 @@ export function FileList(props: { doc: Document } & Pick) {
   const counts = new Map<string, number>();
   for (const b of props.doc.blocks) if ("file" in b) counts.set(b.file, (counts.get(b.file) ?? 0) + 1);
   return (
-    <nav aria-label={`${props.doc.session} 파일`}>
-      <p>{props.doc.goal}</p>
+    <nav className="file-nav" aria-label={`${props.doc.session} 파일`}>
       <div className="tree">
-        <button aria-current={!props.current} onClick={() => props.onSelect()}>
-          전체 <span title="블록 수">{props.doc.blocks.length}</span>
-        </button>
+        <Button variant="ghost" type="button" aria-current={!props.current} onClick={() => props.onSelect()}>
+          <Layers2 size={14} aria-hidden /><span className="file-name">전체 블록</span><span className="count" title="블록 수">{props.doc.blocks.length}</span>
+        </Button>
         <Tree
           entries={[...counts].map(([file, blocks]) => ({ rest: file.split("/").filter(Boolean), file, blocks }))}
           current={props.current}

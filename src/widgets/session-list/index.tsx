@@ -1,3 +1,5 @@
+import { ChevronRight, Info } from "lucide-react";
+import { Button } from "@yoophi/ui/components/button";
 import { useEffect, useState } from "react";
 import type { Document } from "../../entities/document";
 
@@ -33,36 +35,38 @@ export function SessionList(props: { docs: Document[]; current: Document; onSele
   const unnamed = groups.get("");
   if (groups.delete("")) groups.set("", unnamed!);
   return (
-    <nav aria-label="세션">
+    <nav className="session-nav" aria-label="세션">
       {[...groups].map(([id, docs]) => (
-        <details key={id} open>
-          <summary>{id ? [docs[0].origin.agent, id].filter(Boolean).join(" · ") : "세션 정보 없음"}</summary>
+        <details className="session-group" key={id} open>
+          <summary title={id || undefined}>
+            <ChevronRight size={13} className="disclosure" aria-hidden />
+            <strong>{docs[0].origin.agent || (id ? "에이전트" : "세션 정보 없음")}</strong>
+            {id && <code>{id}</code>}
+          </summary>
           {docs.map((d) => (
-            <button
-              key={d.session}
-              aria-current={d === props.current}
-              data-new={isNew(d) || undefined}
-              onClick={() => {
-                setSeen({ ...seen, [d.session]: Date.now() });
-                props.onSelect(d.session);
-              }}
-            >
-              {/* floated first so the name wraps around it; the panel shows on hover or keyboard focus, in CSS */}
-              <span className="info">
-                <i aria-hidden>ⓘ</i>
-                <span role="tooltip">
-                  <span>에이전트: {d.origin.agent || "기록 없음"}</span>
-                  <span>작업 디렉터리: {d.origin.cwd || "기록 없음"}</span>
-                  <span>세션 ID: {d.origin.agent_session_id || "기록 없음"}</span>
+            <div className="session-entry" data-current={d === props.current || undefined} key={d.session}>
+              <Button className="session-choice" variant="ghost" type="button" aria-current={d === props.current}
+                onClick={() => {
+                  setSeen((previous) => ({ ...previous, [d.session]: Date.now() }));
+                  props.onSelect(d.session);
+                }}>
+                <strong title={d.session}>{d.session}</strong>
+                <span className="session-goal">{d.goal}</span>
+                <span className="session-updated">
+                  {isNew(d) && <mark>NEW</mark>}
+                  {d.updated_at ? ago(d.updated_at, Math.max(now, Date.now())) : "업데이트 시각 없음"}
                 </span>
-              </span>
-              <strong>{d.session}</strong>
-              {isNew(d) && <mark>NEW</mark>}
-              <span>{d.goal}</span>
-              {/* the sv-SE locale formats as yyyy-mm-dd HH:MM:SS, in local time; 0: the session predates the timestamps */}
-              <span>생성 {d.created_at ? new Date(d.created_at).toLocaleString("sv-SE") : "기록 없음"}</span>
-              <span>업데이트 {d.updated_at ? ago(d.updated_at, Math.max(now, Date.now())) : "기록 없음"}</span>
-            </button>
+              </Button>
+              <details className="origin-details">
+                <summary title="세션 정보" aria-label={`${d.session} 세션 정보`}><Info size={14} aria-hidden /></summary>
+                <dl>
+                  <dt>에이전트</dt><dd>{d.origin.agent || "기록 없음"}</dd>
+                  <dt>작업 디렉터리</dt><dd>{d.origin.cwd || "기록 없음"}</dd>
+                  <dt>세션 ID</dt><dd>{d.origin.agent_session_id || "기록 없음"}</dd>
+                  <dt>생성 시각</dt><dd>{d.created_at ? new Date(d.created_at).toLocaleString("sv-SE") : "기록 없음"}</dd>
+                </dl>
+              </details>
+            </div>
           ))}
         </details>
       ))}

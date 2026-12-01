@@ -18,6 +18,7 @@ MCP 서버는 앱 프로세스 안에서 `127.0.0.1:7437`로 돈다. 앱이 켜�
 ## 실행
 
 ```sh
+git submodule update --init
 pnpm install
 pnpm tauri dev
 ```
