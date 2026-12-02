@@ -19,8 +19,10 @@ MCP 서버는 앱 프로세스 안에서 `127.0.0.1:7437`로 돈다. 앱이 켜�
 
 ```sh
 pnpm install
-pnpm tauri dev
+pnpm tauri dev --runner cargo-gc
 ```
+
+Cargo 는 `cargo gc` 로 실행한다(`cargo gc build`, `cargo gc test`, `cargo gc clippy` 등). 빌드 후 더 이상 쓸 수 없는 `target/` 산출물을 정리해 준다. 설치: `brew tap leostera/cargo-gc https://github.com/leostera/cargo-gc && brew install leostera/cargo-gc/cargo-gc` 또는 `cargo install cargo-gc --locked`.
 
 ## 에이전트 연결
 
@@ -65,5 +67,5 @@ React (`src`, Feature-Sliced Design)
 ## 테스트
 
 ```sh
-cd src-tauri && cargo test
+cd src-tauri && cargo gc test
 ```
