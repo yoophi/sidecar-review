@@ -14,13 +14,15 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::application::ReviewService;
-use crate::domain::Block;
+use crate::domain::{Block, Origin};
 
 #[derive(Deserialize)]
 struct PushArgs {
     session: String,
     goal: String,
     blocks: Vec<Block>,
+    #[serde(flatten)]
+    origin: Origin,
 }
 
 fn tool() -> Value {
@@ -28,15 +30,20 @@ fn tool() -> Value {
         "name": "push_review",
         "description": "Show the human reviewer what this coding session is doing, live in the Sidecar Review desktop app. \
 Each session is one document; call this after every meaningful unit of work with the same `session` and the new blocks are appended in order. \
+Send `agent`, `cwd` and `agent_session_id` with every call so the reviewer can tell where the review comes from. \
 Send only the core: the few lines that carry the logic, trimmed of imports, boilerplate, formatting and unrelated context. \
 No prose explanations — `goal` and `title` are one short line each, written in the user's language. \
-Block types: `diff` (file, before, after), `code` (file, code), `mermaid` (source), `html` (html: a self-contained chart or diagram, rendered in a sandboxed iframe).",
+Give every `diff` and `code` block a `mermaid` diagram that best explains that code (its flow, sequence, state or structure); leave it out only when the code is obvious without one. \
+Block types: `diff` (file, before, after, mermaid), `code` (file, code, mermaid), `mermaid` (source), `html` (html: a self-contained chart or diagram, rendered in a sandboxed iframe).",
         "inputSchema": {
             "type": "object",
             "required": ["session", "goal", "blocks"],
             "properties": {
                 "session": { "type": "string", "description": "Stable id of this coding session, e.g. the branch or task name." },
-                "goal": { "type": "string", "description": "One line: what the session is trying to achieve." },
+                "goal": { "type": "string", "description": "One line stating the purpose of the work: what it should achieve for the user, not a list of the changes made. Shown as the heading of the review." },
+                "agent": { "type": "string", "description": "Name of the coding agent sending this, e.g. claude, opencode, codex." },
+                "cwd": { "type": "string", "description": "Absolute path of the agent's working directory." },
+                "agent_session_id": { "type": "string", "description": "The agent's own id for this conversation, when it knows one." },
                 "blocks": {
                     "type": "array",
                     "items": {
@@ -49,6 +56,7 @@ Block types: `diff` (file, before, after), `code` (file, code), `mermaid` (sourc
                             "before": { "type": "string", "description": "diff: core code before the change. Omit for new code." },
                             "after": { "type": "string", "description": "diff: core code after the change. Omit for deleted code." },
                             "code": { "type": "string", "description": "code: the snippet." },
+                            "mermaid": { "type": "string", "description": "diff, code: Mermaid source of the diagram that best explains this code, shown above it. Omit only when the code is obvious without one." },
                             "source": { "type": "string", "description": "mermaid: diagram source." },
                             "html": { "type": "string", "description": "html: full HTML document or fragment." }
                         }
@@ -65,7 +73,7 @@ fn call(service: &ReviewService, params: &Value) -> Result<String, String> {
     }
     let args: PushArgs = serde_json::from_value(params["arguments"].clone()).map_err(|e| e.to_string())?;
     let session = args.session.clone();
-    let count = service.push(args.session, args.goal, args.blocks);
+    let count = service.push(args.session, args.goal, args.blocks, args.origin);
     Ok(format!("ok: session '{session}' now shows {count} blocks"))
 }
 
@@ -141,12 +149,12 @@ mod tests {
         assert_eq!(rpc(&service, &json!({ "id": 2, "method": "nope" })).unwrap()["error"]["code"], -32601);
 
         let blocks = json!([
-            { "type": "diff", "title": "t", "file": "a.rs", "after": "fn a() {}" },
+            { "type": "diff", "title": "t", "file": "a.rs", "after": "fn a() {}", "mermaid": "graph LR; a-->b" },
             { "type": "code", "file": "a.rs", "code": "fn a() {}" },
             { "type": "mermaid", "source": "graph LR; a-->b" },
             { "type": "html", "html": "<b>hi</b>" }
         ]);
-        assert_eq!(push(&service, json!({ "session": "s1", "goal": "g1", "blocks": blocks }))["isError"], false);
+        assert_eq!(push(&service, json!({ "session": "s1", "goal": "g1", "blocks": blocks, "agent": "claude", "cwd": "/repo" }))["isError"], false);
         push(&service, json!({ "session": "s2", "goal": "g", "blocks": [] }));
         push(&service, json!({ "session": "s1", "goal": "g2", "blocks": blocks }));
         // rejected input changes nothing and notifies nobody
@@ -157,5 +165,11 @@ mod tests {
         assert_eq!(docs.len(), 2);
         let last = docs.last().unwrap();
         assert_eq!((last.session.as_str(), last.goal.as_str(), last.blocks.len()), ("s1", "g2", 8));
+        // the second s1 push named no agent: the first one's answer stays
+        assert_eq!((last.origin.agent.as_str(), last.origin.cwd.as_str(), last.origin.agent_session_id.as_str()), ("claude", "/repo", ""));
+        assert!(last.created_at > 0 && last.updated_at >= last.created_at);
+        // the diagram stays with its code block; blocks sent without one get an empty string
+        let saved = serde_json::to_value(&last.blocks).unwrap();
+        assert_eq!((&saved[0]["mermaid"], &saved[1]["mermaid"]), (&json!("graph LR; a-->b"), &json!("")));
     }
 }
