@@ -1,25 +1,23 @@
 import { useEffect, useState } from "react";
 import mermaid from "mermaid";
 
-// Mermaid derives additional SVG colors from hex values, so resolve the app tokens first.
-const styles = getComputedStyle(document.documentElement);
-const token = (name: string) => styles.getPropertyValue(name).trim();
+// Mermaid needs concrete colors even when WebKit is still loading the app stylesheet.
 mermaid.initialize({
   startOnLoad: false,
   theme: "base",
   themeVariables: {
-    fontFamily: token("--app-font"),
+    fontFamily: "\"Geist Variable\", \"Apple SD Gothic Neo\", system-ui, sans-serif",
     fontSize: "15px",
-    background: token("--card"),
-    primaryColor: token("--secondary"),
-    primaryTextColor: token("--foreground"),
-    primaryBorderColor: token("--input"),
-    lineColor: token("--muted-foreground"),
-    edgeLabelBackground: token("--card"),
-    actorBkg: token("--secondary"),
-    actorTextColor: token("--foreground"),
-    signalColor: token("--primary"),
-    signalTextColor: token("--foreground"),
+    background: "#fdfcf8",
+    primaryColor: "#e5ebe2",
+    primaryTextColor: "#223a34",
+    primaryBorderColor: "#7f8575",
+    lineColor: "#545f54",
+    edgeLabelBackground: "#fdfcf8",
+    actorBkg: "#e5ebe2",
+    actorTextColor: "#223a34",
+    signalColor: "#244f42",
+    signalTextColor: "#223a34",
   },
   flowchart: { useMaxWidth: false, nodeSpacing: 28, rankSpacing: 42 },
   sequence: { useMaxWidth: false, mirrorActors: false, width: 120, actorMargin: 32 },
