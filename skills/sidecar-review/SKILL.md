@@ -39,7 +39,10 @@ description: Show the human reviewer what a coding session changed, live in the 
 모든 `diff`·`code` 블록에 그 코드를 가장 잘 설명하는 Mermaid 차트를 `mermaid` 필드로 붙인다. 차트는 같은 블록 안에서 코드 위에 그려진다. 필드 한 줄 추가나 문구 수정처럼 차트 없이도 명백한 경우에만 뺀다.
 
 - 분기와 데이터 흐름은 `flowchart`, 주체 사이에 오가는 호출은 `sequenceDiagram`, 상태 변화는 `stateDiagram-v2`.
-- 코드를 그대로 옮기지 말고, 코드만 봐서는 바로 안 보이는 것(분기 조건, 호출 순서, 누가 상태를 갖는지)을 그린다.
+- 그림 하나로 답할 리뷰 질문을 먼저 고른다. 블록 제목에 변경의 효과를 쓰고, 그 답을 따라가는 데 필요한 노드와 연결만 남긴다. 여러 파일에 걸친 같은 흐름은 독립 `mermaid` 블록 한 곳에 그린다.
+- 분기에는 코드에 있는 조건과 결과를, 호출에는 실제 주체와 메시지 순서를, 상태 전이에는 전이를 일으키는 이벤트를 적는다. 순서도는 좁은 리뷰 창에 맞게 위에서 아래로 배치한다.
+- 변경의 핵심인 순서도 노드 한두 개에 `:::reviewFocus`를 붙일 수 있다. 제목과 라벨만 읽어도 강조 이유가 드러나게 한다. 시퀀스에서는 중요한 조건을 `alt` 또는 `opt`로 묶는다.
+- 더 복잡한 그림은 [diagram-design의 유형별 예시](https://github.com/cathrynlavery/diagram-design/tree/main/skills/diagram-design/references)를 참고한다. 리뷰에는 수정 가능한 Mermaid 원문을 보낸다.
 - 괄호, 따옴표, 콜론이 들어간 라벨은 `["..."]`로 감싼다. 문법이 틀리면 차트 자리에 오류 문구가 나온다.
 
 ## HTML 블록
@@ -67,11 +70,11 @@ curl -s http://127.0.0.1:7437/mcp -H 'Content-Type: application/json' -d @reques
   "blocks": [
     {
       "type": "diff",
-      "title": "실패 횟수 확인 추가",
+      "title": "실패가 5회를 넘으면 인증 전에 잠근다",
       "file": "src/auth.ts",
       "before": "return verify(user, pw);",
       "after": "if (user.tries > 5) throw new Locked();\nreturn verify(user, pw);",
-      "mermaid": "flowchart TD\n  L[login] --> Q{\"tries > 5\"}\n  Q -- 예 --> X[Locked]\n  Q -- 아니오 --> V[verify]"
+      "mermaid": "flowchart TD\n  Q{\"tries > 5\"}:::reviewFocus\n  Q -- 예 --> X[Locked]\n  Q -- 아니오 --> V[verify]"
     }
   ]
 }

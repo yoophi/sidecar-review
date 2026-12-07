@@ -34,6 +34,7 @@ Send `agent`, `cwd` and `agent_session_id` with every call so the reviewer can t
 Send only the core: the few lines that carry the logic, trimmed of imports, boilerplate, formatting and unrelated context. \
 No prose explanations — `goal` and `title` are one short line each, written in the user's language. \
 Give every `diff` and `code` block a `mermaid` diagram that best explains that code (its flow, sequence, state or structure); leave it out only when the code is obvious without one. \
+Answer one review question per chart. Label branches with real conditions, messages with actual calls and state transitions with their triggers. Use :::reviewFocus on one or two focal flowchart nodes. Put a shared cross-file flow in one standalone mermaid block. \
 Block types: `diff` (file, before, after, mermaid), `code` (file, code, mermaid), `mermaid` (source), `html` (html: a self-contained chart or diagram, rendered in a sandboxed iframe).",
         "inputSchema": {
             "type": "object",

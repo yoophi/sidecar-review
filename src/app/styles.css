@@ -94,7 +94,14 @@ details[open] > summary > .disclosure { transform: rotate(90deg); }
 .block-body .cm-line { padding-left: 12px; padding-right: 12px; }
 .block-body .cm-deletedChunk, .block-body .cm-merge-a .cm-changedLine { background: var(--diff-deleted); }
 .block-body .cm-inlineChangedLine, .block-body .cm-merge-b .cm-changedLine { background: var(--diff-added); }
-.mermaid { padding: 16px; text-align: center; overflow: auto; }
+.mermaid { padding: 16px; overflow: auto; background: var(--card); }
+.mermaid > svg { display: block; margin-inline: auto; }
+.mermaid .reviewFocus:is(.node, .statediagram-state) :is(rect, polygon, path).label-container,
+.mermaid .reviewFocus.statediagram-state rect {
+  fill: var(--selection) !important;
+  stroke: var(--primary) !important;
+  stroke-width: 2.5px !important;
+}
 .mermaid + div { border-top: 1px solid var(--border); }
 .block-body iframe { display: block; border: 0; width: 100%; height: 420px; background: white; }
 .block-body pre[role=alert] { margin: 0; padding: 12px; color: var(--destructive); white-space: pre-wrap; }
