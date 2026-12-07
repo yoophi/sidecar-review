@@ -21,35 +21,44 @@ impl FileRepo {
         Ok(Self { path, docs })
     }
 
-    fn persist(&self) -> io::Result<()> {
+    fn persist(&self, docs: &[Document]) -> io::Result<()> {
         // write-then-rename: a crash mid-write cannot truncate the saved documents
         let tmp = self.path.with_extension("tmp");
-        fs::write(&tmp, serde_json::to_vec(&self.docs)?)?;
+        fs::write(&tmp, serde_json::to_vec(docs)?)?;
         fs::rename(tmp, &self.path)
     }
 }
 
 impl DocumentRepository for FileRepo {
-    fn take(&mut self, session: &str) -> Option<Document> {
-        let i = self.docs.iter().position(|d| d.session == session)?;
-        Some(self.docs.remove(i))
+    fn documents(&self) -> &[Document] {
+        &self.docs
     }
 
-    fn save(&mut self, doc: Document) {
-        self.docs.push(doc);
-        if let Err(e) = self.persist() {
-            eprintln!("sidecar: could not save documents to {}: {e}", self.path.display());
+    fn save(&mut self, doc: Document, promote: bool) -> io::Result<()> {
+        let mut next = self.docs.clone();
+        if let Some(index) = next
+            .iter()
+            .position(|current| current.session == doc.session)
+        {
+            if promote {
+                next.remove(index);
+                next.push(doc);
+            } else {
+                next[index] = doc;
+            }
+        } else {
+            next.push(doc);
         }
-    }
-
-    fn all(&self) -> Vec<Document> {
-        self.docs.clone()
+        self.persist(&next)?;
+        self.docs = next;
+        Ok(())
     }
 }
 
 #[cfg(test)]
 pub fn temp(name: &str) -> FileRepo {
-    let path = std::env::temp_dir().join(format!("sidecar-test-{}-{name}.json", std::process::id()));
+    let path =
+        std::env::temp_dir().join(format!("sidecar-test-{}-{name}.json", std::process::id()));
     let _ = fs::remove_file(&path);
     FileRepo::open(path).unwrap()
 }
@@ -61,13 +70,13 @@ mod tests {
     #[test]
     fn survives_reopen() {
         let mut repo = temp("reopen");
-        repo.save(Document::new("s1".into()));
-        repo.save(Document::new("s2".into()));
+        repo.save(Document::new("s1".into(), 0), true).unwrap();
+        repo.save(Document::new("s2".into(), 0), true).unwrap();
         let path = repo.path.clone();
 
-        let mut reopened = FileRepo::open(path.clone()).unwrap();
-        assert_eq!(reopened.all().len(), 2);
-        assert_eq!(reopened.take("s1").unwrap().session, "s1");
+        let reopened = FileRepo::open(path.clone()).unwrap();
+        assert_eq!(reopened.documents().len(), 2);
+        assert_eq!(reopened.documents()[0].session, "s1");
 
         fs::write(&path, "not json").unwrap();
         assert!(FileRepo::open(path).is_err());

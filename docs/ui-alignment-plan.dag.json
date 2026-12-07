@@ -1,0 +1,236 @@
+{
+  "edges": [
+    {
+      "source": "ui-align-patterns",
+      "target": "ui-align-sidecar-apply"
+    },
+    {
+      "source": "ui-align-sidecar-apply",
+      "target": "ui-align-sidecar-check"
+    },
+    {
+      "source": "ui-align-patterns",
+      "target": "ui-align-mindmap-apply"
+    },
+    {
+      "source": "ui-align-mindmap-apply",
+      "target": "ui-align-mindmap-check"
+    },
+    {
+      "source": "ui-align-patterns",
+      "target": "ui-align-box-apply"
+    },
+    {
+      "source": "ui-align-box-apply",
+      "target": "ui-align-box-check"
+    },
+    {
+      "source": "ui-align-patterns",
+      "target": "ui-align-dag-apply"
+    },
+    {
+      "source": "ui-align-dag-apply",
+      "target": "ui-align-dag-check"
+    },
+    {
+      "source": "ui-align-sidecar-audit",
+      "target": "ui-align-tokens"
+    },
+    {
+      "source": "ui-align-mindmap-audit",
+      "target": "ui-align-tokens"
+    },
+    {
+      "source": "ui-align-box-audit",
+      "target": "ui-align-tokens"
+    },
+    {
+      "source": "ui-align-dag-audit",
+      "target": "ui-align-tokens"
+    },
+    {
+      "source": "ui-align-sidecar-check",
+      "target": "ui-align-verify"
+    },
+    {
+      "source": "ui-align-mindmap-check",
+      "target": "ui-align-verify"
+    },
+    {
+      "source": "ui-align-box-check",
+      "target": "ui-align-verify"
+    },
+    {
+      "source": "ui-align-dag-check",
+      "target": "ui-align-verify"
+    },
+    {
+      "source": "ui-align-tokens",
+      "target": "ui-align-package"
+    },
+    {
+      "source": "ui-align-package",
+      "target": "ui-align-package-css"
+    },
+    {
+      "source": "ui-align-package-css",
+      "target": "ui-align-patterns"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ui-align-sidecar-audit",
+      "kind": "task",
+      "prompt": "파일 트리·diff·댓글 패널의 CSS와 선택·리사이즈 동작를 검토하고 Tailwind/shadcn 도입 현황과 기본·좁은 창의 기준 화면을 기록한다.",
+      "title": "sidecar-review · 현황 조사",
+      "x": 0.0,
+      "y": 0.0,
+      "status": "done"
+    },
+    {
+      "id": "ui-align-sidecar-apply",
+      "kind": "task",
+      "prompt": "파일 트리·diff 도구 모음·스레드에 공통 컴포넌트와 패널 규칙을 적용하고 diff 의미 색을 토큰으로 연결. 공통 CSS 변수와 shadcn/ui 구성 요소를 채택하고 기존 CSS는 화면 단위로 이관한다.\n\nButton과 CollapsibleResizablePanels의 키보드 접근과 크기 저장을 확인한다. diff·댓글·파일 트리 구현은 유지한다.",
+      "title": "sidecar-review · Tailwind/shadcn 적용",
+      "x": 1650.0,
+      "y": 0.0,
+      "status": "done"
+    },
+    {
+      "id": "ui-align-sidecar-check",
+      "kind": "task",
+      "prompt": "파일 선택, diff 탐색·추가/삭제 표시, 댓글 작성, 패널 리사이즈를 확인한다. 좁은 창, 키보드 포커스와 기존 테스트·빌드를 검증하고 전후 화면을 남긴다.",
+      "title": "sidecar-review · 회귀 검증",
+      "x": 1980.0,
+      "y": 0.0,
+      "status": "done"
+    },
+    {
+      "id": "ui-align-mindmap-audit",
+      "kind": "task",
+      "prompt": "문서 명령줄·캔버스·아웃라인과 노드 조작를 검토하고 Tailwind/shadcn 도입 현황과 기본·좁은 창의 기준 화면을 기록한다.",
+      "title": "mindmap-app · 현황 조사",
+      "x": 0.0,
+      "y": 145.0,
+      "status": "done"
+    },
+    {
+      "id": "ui-align-mindmap-apply",
+      "kind": "task",
+      "prompt": "문서·줌 도구 모음과 아웃라인에 공통 컴포넌트를 적용하고 React Flow 캔버스와 노드의 색을 연결. 공통 CSS 변수와 shadcn/ui 구성 요소를 채택하고 기존 CSS는 화면 단위로 이관한다.\n\nButton과 Input을 파일·노드 도구 모음에 우선 적용하고 아웃라인 분할 화면에는 CollapsibleResizablePanels 적합성을 확인한다.",
+      "title": "mindmap-app · Tailwind/shadcn 적용",
+      "x": 1650.0,
+      "y": 145.0,
+      "status": "done"
+    },
+    {
+      "id": "ui-align-mindmap-check",
+      "kind": "task",
+      "prompt": "노드 추가·이름 변경, 드래그 재정렬·재부모화, 줌, 저장·열기를 확인한다. 좁은 창, 키보드 포커스와 기존 테스트·빌드를 검증하고 전후 화면을 남긴다.",
+      "title": "mindmap-app · 회귀 검증",
+      "x": 1980.0,
+      "y": 145.0,
+      "status": "done"
+    },
+    {
+      "id": "ui-align-box-audit",
+      "kind": "task",
+      "prompt": "packages/ui/src/theme.css의 Tailwind 토큰, 탐색 패널과 문서 편집기를 검토하고 Tailwind/shadcn 도입 현황과 기본·좁은 창의 기준 화면을 기록한다.",
+      "title": "box.md · 현황 조사",
+      "x": 0.0,
+      "y": 290.0,
+      "status": "done"
+    },
+    {
+      "id": "ui-align-box-apply",
+      "kind": "task",
+      "prompt": "기존 Tailwind 테마와 리사이즈 패널을 재사용하고 명령줄·탐색·편집기 주변 UI를 정렬. 공통 CSS 변수와 shadcn/ui 구성 요소를 채택하고 기존 CSS는 화면 단위로 이관한다.\n\n기존 @box/ui의 CollapsibleResizablePanels 재내보내기를 유지하고 Button 변형을 @yoophi/ui 계약에 맞춘다. 기존 theme.css의 @source와 Tailwind 설정을 재사용한다.",
+      "title": "box.md · Tailwind/shadcn 적용",
+      "x": 1650.0,
+      "y": 290.0,
+      "status": "done"
+    },
+    {
+      "id": "ui-align-box-check",
+      "kind": "task",
+      "prompt": "문서 전환·편집·저장, 키보드 편집, 패널 접기·리사이즈를 확인한다. 좁은 창, 키보드 포커스와 기존 테스트·빌드를 검증하고 전후 화면을 남긴다.",
+      "title": "box.md · 회귀 검증",
+      "x": 1980.0,
+      "y": 290.0,
+      "status": "done"
+    },
+    {
+      "id": "ui-align-dag-audit",
+      "kind": "task",
+      "prompt": "dag-editor-app의 캔버스·인스펙터·프롬프트 패널과 분기·실행 상태를 검토하고 Tailwind/shadcn 도입 현황과 기본·좁은 창의 기준 화면을 기록한다.",
+      "title": "Prompt DAG · 현황 조사",
+      "x": 0.0,
+      "y": 435.0,
+      "status": "done"
+    },
+    {
+      "id": "ui-align-dag-apply",
+      "kind": "task",
+      "prompt": "명령줄·인스펙터·프롬프트 패널에 공통 컴포넌트를 적용하고 조건 분기와 실행 상태 토큰을 연결. 공통 CSS 변수와 shadcn/ui 구성 요소를 채택하고 기존 CSS는 화면 단위로 이관한다.\n\nButton과 Input을 문서 명령줄과 인스펙터에 적용하고 프롬프트 패널에 CollapsibleResizablePanels를 시험한다.",
+      "title": "Prompt DAG · Tailwind/shadcn 적용",
+      "x": 1650.0,
+      "y": 435.0,
+      "status": "done"
+    },
+    {
+      "id": "ui-align-dag-check",
+      "kind": "task",
+      "prompt": "노드·선 편집, 분기, 실행 상태, 프롬프트 합성, MCP 반영, 저장·열기를 확인한다. 좁은 창, 키보드 포커스와 기존 테스트·빌드를 검증하고 전후 화면을 남긴다.",
+      "title": "Prompt DAG · 회귀 검증",
+      "x": 1980.0,
+      "y": 435.0,
+      "status": "done"
+    },
+    {
+      "id": "ui-align-tokens",
+      "kind": "task",
+      "prompt": "네 앱 모두 Tailwind CSS와 shadcn/ui를 기반으로 구성한다. box.md의 기존 Tailwind 구성을 확인하고 나머지 앱에는 각 Vite/React 구성에 맞게 Tailwind와 shadcn 설정을 추가한다. box.md의 크림색·짙은 녹색을 출발점으로 하여 CSS 변수와 Tailwind 의미 토큰(배경, 표면, 텍스트, 테두리, 강조, 포커스, 상태)을 정한다. 각 저장소의 빌드는 독립적으로 유지한다.",
+      "title": "Tailwind·shadcn/ui 공통 기반",
+      "x": 330.0,
+      "y": 145.0,
+      "status": "done"
+    },
+    {
+      "id": "ui-align-patterns",
+      "kind": "task",
+      "prompt": "Button, Input, Select, Tooltip, Dialog, DropdownMenu 등 필요한 shadcn/ui 구성 요소의 변형과 상태를 정한다. 상단 명령줄·측면 탐색/인스펙터·리사이즈·오류·빈 상태·키보드 순서를 명세한다. diff·마인드맵·DAG의 전용 렌더링에는 공통 토큰을 연결한다.",
+      "title": "shadcn/ui 구성 요소와 창 규칙",
+      "x": 1320.0,
+      "y": 145.0,
+      "status": "done"
+    },
+    {
+      "id": "ui-align-verify",
+      "kind": "task",
+      "prompt": "같은 창 크기와 좁은 창에서 명령줄, 패널, 타이포그래피, 포커스, 선택·상태를 비교한다. 일반 텍스트 대비 4.5:1과 의미 있는 UI 대비 3:1을 확인하고, 네 앱의 핵심 경로 검증 결과와 의도적으로 유지한 차이를 기록한다.\n\n각 앱을 깨끗한 체크아웃에서 빌드하고 고정된 공유 패키지 버전과 import 경로, CSS 중복 로드와 스타일 누락을 검증한다.",
+      "title": "네 앱 비교 및 완료 판정",
+      "x": 2310.0,
+      "y": 145.0,
+      "status": "done"
+    },
+    {
+      "id": "ui-align-package",
+      "kind": "task",
+      "prompt": "로컬 agentic-workspace/packages/ui와 box.md/vendor/agentic-workspace/packages/ui에서 동일한 패키지 소스를 확인했다. 패키지는 private 0.1.0이고 React/React DOM ^19.1.0을 요구한다. 공개 npm과 github.com/yoophi/ui에서는 조회되지 않았다. repo-explorer 사본은 로컬 explorer-kit 링크를 요구하므로 기준은 agentic-workspace로 잡는다. box.md가 사용하는 agentic-workspace 서브모듈 커밋 c3aafbed7a173fd14113c1cb19f645ae97024a66을 첫 후보로 삼는다. 나머지 저장소에도 접근 권한이 있는 고정 커밋과 pnpm workspace:*로 연결한다. CI가 서브모듈에 접근할 수 없다면 해당 커밋의 packages/ui만 출처와 라이선스를 기록해 vendor에 포함한다. 깨끗한 체크아웃에서 frozen-lockfile 설치·타입 검사·Vite 빌드가 통과해야 한다.",
+      "title": "@yoophi/ui 가져오기와 버전 고정",
+      "x": 660.0,
+      "y": 145.0,
+      "status": "done"
+    },
+    {
+      "id": "ui-align-package-css",
+      "kind": "task",
+      "prompt": "@yoophi/ui의 Button, Input, Table, Resizable과 CollapsibleResizablePanels, cn을 실제 export 경로로 연결한다. globals.css의 Tailwind·shadcn 초기화와 @source 경로를 확인하고 앱마다 Tailwind 초기화가 한 번만 적용되게 한다. Geist·기본 팔레트는 앱 공통 CSS 변수와 폰트 토큰으로 조정한다. 패키지에 없는 Select·Tooltip·Dialog·DropdownMenu는 필요한 곳에 같은 shadcn/ui 설정으로 추가한다. Vite 산출물에 공급 패키지의 유틸리티 스타일이 포함되는지 확인한다.",
+      "title": "공통 테마·컴포넌트 연결",
+      "x": 990.0,
+      "y": 145.0,
+      "status": "done"
+    }
+  ],
+  "version": 2
+}

@@ -15,16 +15,20 @@
     "@codemirror/merge": "^6.13.0",
     "@codemirror/state": "^6.7.6",
     "@tauri-apps/api": "^2",
+    "@yoophi/ui": "workspace:*",
     "codemirror": "^6.0.2",
+    "lucide-react": "1.84.0",
     "mermaid": "^12.3.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
     "@tauri-apps/cli": "^2",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^6.0.2",
+    "tailwindcss": "^4.3.3",
     "typescript": "~6.0.3",
     "vite": "^8.0.16"
   }
