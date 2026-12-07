@@ -1,15 +1,31 @@
 ---
 name: sidecar-review
-description: Show the human reviewer what a coding session changed, live in the Sidecar Review desktop app, with the sidecar MCP tool push_review. Use after each meaningful unit of work when the sidecar MCP server is connected, and whenever the user says "sidecar review", "sidecar로 표시", "리뷰를 sidecar에 올려" or asks to see changes, core code, diffs, charts or before/after screenshots in Sidecar.
+description: Check a newly installed or running Sidecar Review app, publish a coding session’s changes for review, and automatically start watching human feedback for the bound agent session. Use for Sidecar Review setup, code walkthroughs, or feedback requests.
 ---
 
 # Sidecar Review
 
 코딩 세션에서 바뀐 핵심을 `push_review`(sidecar MCP)로 보내면 Sidecar Review 앱에 바로 뜬다. 리뷰어는 사이드바에서 세션을 고르고, 파일 트리에서 파일을 눌러 그 파일의 블록만 본다.
 
+## 설치·실행 직후 확인
+
+Sidecar Review 설치·실행 또는 연결 확인 요청을 받으면 먼저 실행 중인 앱에 조회한다. 아래 명령은 이 `SKILL.md`가 있는 디렉터리에서 실행한다. 설치본에 연결한 MCP의 `initialize` 응답은 `instructions`에 스킬의 실제 절대 경로를 제공한다. macOS 기본 설치 위치는 `/Applications/Sidecar Review.app/Contents/Resources/skills/sidecar-review`다.
+
+```sh
+python3 scripts/wait_feedback.py --check
+```
+
+`mcp: ready`는 해당 앱이 응답하고 리뷰·피드백 도구를 제공한다는 뜻이다. 앱 실행 요청에서 연결이 거절되면 설치된 앱을 열고 준비 상태를 다시 확인한다. macOS에서는 `open -a "Sidecar Review"`를 쓴다. 현재 리뷰 이름과 실제 에이전트 대화 ID가 있으면 아래처럼 같은 명령에 바인딩을 전달한다.
+
+```sh
+python3 scripts/wait_feedback.py --check --session "$review" --agent "$agent" --agent-session-id "$agent_session_id"
+```
+
+`binding: matched`는 그 대화가 이 리뷰의 피드백을 조회할 수 있음을 뜻한다. 이 확인은 즉시 반환하고 어떤 요청도 선점하지 않는다. 사용자는 앱의 **피드백 기록**에서 **수신 대기 → 처리 중 → 반영 완료**와 응답을 보고 실제 왕복을 확인할 수 있다. 연결 확인만 요청받으면 기존 리뷰를 사용하고, 새 작업의 바인딩은 첫 리뷰를 게시할 때 만든다.
+
 ## 언제 보내나
 
-- 의미 있는 작업 단위를 끝낼 때마다 한 번씩 보낸다. 마지막에 몰아서 보내지 않는다.
+- 논리적 변경 하나를 마칠 때마다 한 번씩 `push_review`한다. `work_title`에 그 변경의 짧은 이름을 적고 영향을 받는 파일의 블록을 함께 보낸다. 앱의 작업별 보기에서 이 블록들이 한 묶음이 된다. `finish_feedback`으로 변경 블록을 보낼 때도 `work_title`을 지정할 수 있다.
 - 사용자가 "sidecar review", "sidecar로 표시"처럼 요청하면 그때까지의 변경을 정리해 보낸다.
 
 ## 세션
@@ -19,6 +35,22 @@ description: Show the human reviewer what a coding session changed, live in the 
 - 작업 순서대로 쌓인 세션이 길어졌고 사용자가 정리본을 원하면, 새 `session`에 최종 코드 기준으로 다시 올린다.
 
 - `agent`(claude, opencode, codex 같은 에이전트 이름), `cwd`(작업 디렉터리 절대 경로), `agent_session_id`(에이전트 자신의 대화 ID, 알 때만)를 매번 함께 보낸다. 세션 목록의 ⓘ 아이콘에 나온다.
+
+## 리뷰어의 피드백 수신
+
+`session`은 Sidecar의 리뷰 이름이다. `agent`와 `agent_session_id`에는 이 대화를 만든 CLI의 이름과 실제 세션 ID를 기록한다. 에이전트나 작업 폴더를 옮겼으면 올바른 새 세션 ID도 함께 보낸다.
+
+- **감시를 자동으로 시작한다.** 설치·실행 직후 기존 바인딩을 확인했거나 이 대화의 첫 `push_review`가 성공하면 즉시 아래 수신기를 호스트의 백그라운드 작업으로 실행한다. 사용자의 별도 “피드백 확인” 입력은 필요 없다. 같은 리뷰·에이전트·대화 ID의 수신기가 이미 대기 중이면 그 작업 핸들을 재사용한다.
+
+  ```sh
+  python3 scripts/wait_feedback.py --session "$review" --agent "$agent" --agent-session-id "$agent_session_id"
+  ```
+
+- 수신기를 현재 대화의 작업으로 유지하고 다른 작업을 계속한다. 호스트가 백그라운드 완료 알림을 지원하면 이 대화로 받는다. 알림을 지원하지 않는 호스트에서는 작업 경계와 턴 종료 전에 같은 핸들의 출력을 회수한다. 유휴 롱 폴링과 앱 재시작 후 재접속은 수신기 자체가 담당한다.
+- 수신기는 요청 ID 하나를 출력하고 종료한다. 처리 후 `finish_feedback`이 성공하거나 다른 수신자가 이미 선점했으면 **곧바로 다음 수신기를 시작**한다. 완료 보고만 유실되면 같은 ID로 완료를 확인한 뒤 다시 대기한다. 사용자가 감시를 중지하거나 바인딩을 바꾸거나 대화를 종료하면 이전 작업 핸들을 정리한다. 대화 종료 후에도 작업을 이어야 할 때는 앱의 **CLI 세션 재개**를 사용한다.
+- `request_id`를 받으면 새로운 UUID를 `claim_id`로 보내 `claim_feedback`을 호출한다. 성공한 수신자만 응답의 여러 줄 `text`와 선택된 `file`을 같은 작업 폴더와 대화에서 처리한다. 이미 수신했다는 오류나 응답 유실이 있으면 실행을 반복하지 않는다.
+- 변경 요청은 실제 작업에 반영하고 질문에는 답한다. `finish_feedback`에 같은 리뷰·에이전트·세션·요청·수신 ID, `status: "applied"`, `reply`, 필요한 변경 블록을 보낸다. 해당 블록을 별도로 `push_review`하지 않는다. 완료 응답만 유실되면 같은 완료 호출을 재전송한다. 실패는 `failed`, 실행 여부를 확인할 수 없으면 `uncertain`과 이유를 보낸다.
+- 입력 첫 줄이 `Sidecar Review session:`이면 사용자가 복사한 수동 피드백이다. 복사문의 바인딩으로 `get_review`를 호출하고 현재 대화가 일치하는지 확인한다. 반영할 때 `push_review`에 반환된 `origin`을 `expected_origin`으로 지정한다. 바인딩이 변경되면 리뷰어에게 대상을 확인한다.
 
 ## 블록
 
@@ -59,7 +91,7 @@ curl -s http://127.0.0.1:7437/mcp -H 'Content-Type: application/json' -d @reques
 
 - 비밀값, 토큰, 개인정보가 든 코드는 보내지 않는다.
 - 바뀌지 않은 것을 바뀐 것처럼 꾸미지 않는다. 변경이 없으면 `title`에 "변경 없음"이라고 쓴다.
-- `push_review`가 없거나 실패하면 앱이 꺼져 있는 것이다. 사용자에게 앱을 켜 달라고 알린다. 연결 명령: `claude mcp add --transport http sidecar http://127.0.0.1:7437/mcp`
+- `push_review`가 보이지 않으면 위 준비 상태 확인으로 앱 실행 여부와 설치본의 도구 목록을 확인한다. Claude Code의 MCP 연결 명령은 `claude mcp add --transport http sidecar http://127.0.0.1:7437/mcp`
 
 ## 예
 

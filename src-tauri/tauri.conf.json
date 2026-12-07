@@ -24,6 +24,10 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "resources": {
+      "../skills/sidecar-review/SKILL.md": "skills/sidecar-review/SKILL.md",
+      "../skills/sidecar-review/scripts/wait_feedback.py": "skills/sidecar-review/scripts/wait_feedback.py"
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

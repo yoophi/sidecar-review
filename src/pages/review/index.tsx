@@ -1,13 +1,16 @@
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { ArrowDownUp, Check, Columns2, Copy, Files, Layers2, PanelLeft, Rows2, SquareTerminal } from "lucide-react";
 import { Button } from "@yoophi/ui/components/button";
 import { CollapsibleResizablePanels } from "@yoophi/ui/components/collapsible-resizable-panels";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@yoophi/ui/components/resizable";
 import { useDocuments } from "../../entities/document";
 import { DocumentView } from "../../widgets/document-view";
+import { WorkList, workRanges } from "../../widgets/work-list";
 import { FileList } from "../../widgets/file-list";
 import { SessionList } from "../../widgets/session-list";
 
-const endpoint = "http://127.0.0.1:7437/mcp";
+import { ReviewFeedback } from "../../widgets/feedback";
+import { sidecarEndpoint as endpoint } from "../../widgets/feedback/context";
 const connectCommand = `claude mcp add --transport http sidecar ${endpoint}`;
 
 function WaitingForReview() {
@@ -41,12 +44,21 @@ function WaitingForReview() {
 
 export function ReviewPage() {
   const docs = useDocuments();
+  const [initialLayout] = useState(() => {
+    const feedback = Number(localStorage.getItem("sidecar-review.pane.feedback-height"));
+    return feedback >= 18 && feedback <= 75 ? { document: 100 - feedback, feedback } : undefined;
+  });
   const [selected, setSelected] = useState<string>();
   const [picked, setPicked] = useState<{ session: string; file?: string }>();
+  const [mode, setMode] = useState<"file" | "work">("file");
+  const [pickedWork, setPickedWork] = useState<{session: string; start: number}>();
   const [split, setSplit] = useState(false);
   const current = docs.find((d) => d.session === selected) ?? docs[docs.length - 1];
-  const file = picked?.session === current?.session ? picked?.file : undefined;
-  const showDiffControls = current?.blocks.some((b) => b.type === "diff" && (!file || b.file === file));
+  const file = mode === "file" && picked?.session === current?.session ? picked?.file : undefined;
+  const groups = useMemo(() => mode === "work" && current ? workRanges(current) : [], [mode, current]);
+  const work = groups.find(g => pickedWork?.session === current?.session && pickedWork?.start === g.start) ?? groups[groups.length - 1];
+  const showDiffControls = current?.blocks.some((b, i) => b.type === "diff" && (!file || b.file === file)
+    && (!work || (i >= work.start && i < work.end)));
 
   return (
     <div className="review-app">
@@ -70,9 +82,29 @@ export function ReviewPage() {
         <div className="review-workspace">
           <SplitPane id="sessions" title={<span className="panel-heading"><Layers2 />세션 <small>{docs.length}</small></span>}
             initialWidth={22} navigation={<SessionList docs={docs} current={current} onSelect={setSelected} />}>
-            <SplitPane id="files" title={<span className="panel-heading"><Files />파일</span>}
-              initialWidth={24} navigation={<FileList doc={current} current={file} onSelect={(file) => setPicked({ session: current.session, file })} />}>
-              <DocumentView doc={current} file={file} split={split} />
+            <SplitPane id="files" title={<span className="panel-heading"><Files />{mode === "file" ? "파일" : "작업"}</span>}
+              initialWidth={24} navigation={<>
+                <div className="review-mode mode-switch" role="group" aria-label="변경 보기 기준">
+                  <Button type="button" variant="ghost" aria-pressed={mode === "file"} onClick={() => setMode("file")}>파일별</Button>
+                  <Button type="button" variant="ghost" aria-pressed={mode === "work"} onClick={() => setMode("work")}>작업별</Button>
+                </div>
+                {mode === "file"
+                  ? <FileList doc={current} current={file} onSelect={file => setPicked({ session: current.session, file })} />
+                  : <WorkList groups={groups} current={work} onSelect={start => setPickedWork({ session: current.session, start })} />}
+              </>}>
+              <ResizablePanelGroup orientation="vertical" defaultLayout={initialLayout}
+                onLayoutChanged={(layout, { isUserInteraction }) => {
+                  if (isUserInteraction) localStorage.setItem("sidecar-review.pane.feedback-height", String(layout.feedback));
+                }}>
+                <ResizablePanel id="document" defaultSize="72%" minSize="25%">
+                  <DocumentView doc={current} file={file} work={work} split={split} />
+                </ResizablePanel>
+                <ResizableHandle className="feedback-divider" aria-label="피드백 영역 높이 조절"
+                  title="드래그하거나 위·아래 방향키로 피드백 높이 조절" />
+                <ResizablePanel id="feedback" defaultSize="28%" minSize="18%" maxSize="75%">
+                  <ReviewFeedback key={current.session} doc={current} file={file} />
+                </ResizablePanel>
+              </ResizablePanelGroup>
             </SplitPane>
           </SplitPane>
         </div>

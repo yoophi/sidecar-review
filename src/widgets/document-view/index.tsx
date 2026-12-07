@@ -1,5 +1,5 @@
 import { Braces, Code2, FileDiff, Folder, GitBranch, LayoutTemplate } from "lucide-react";
-import { BlockView, type Document } from "../../entities/document";
+import { BlockView, type Document, type WorkUnit } from "../../entities/document";
 
 const kinds = {
   diff: { label: "변경 사항", Icon: FileDiff },
@@ -8,8 +8,12 @@ const kinds = {
   html: { label: "HTML", Icon: LayoutTemplate },
 };
 
-export function DocumentView({ doc, file, split }: { doc: Document; file?: string; split: boolean }) {
-  const visible = doc.blocks.map((block, i) => ({ block, number: i + 1 }))
+export function DocumentView({ doc, file, work, split }: {
+  doc: Document; file?: string; work?: WorkUnit & { end: number }; split: boolean;
+}) {
+  const start = work?.start ?? 0;
+  const blocks = work ? doc.blocks.slice(start, work.end) : doc.blocks;
+  const visible = blocks.map((block, i) => ({ block, number: start + i + 1 }))
     .filter(({ block }) => !file || ("file" in block && block.file === file));
   return (
     <main className="review-document" aria-label="리뷰 본문">
@@ -20,7 +24,7 @@ export function DocumentView({ doc, file, split }: { doc: Document; file?: strin
             {doc.origin.agent && <span>{doc.origin.agent}</span>}
             <span>블록 {visible.length}개</span>
           </div>
-          <h1>{doc.goal || doc.session}</h1>
+          <h1>{work?.title || doc.goal || doc.session}</h1>
           {file && <p className="document-filter"><Braces size={14} aria-hidden /><code>{file}</code></p>}
         </header>
         {visible.length === 0 && <p className="no-blocks">아직 표시할 리뷰 블록이 없습니다.</p>}
